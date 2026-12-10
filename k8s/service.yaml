@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-chao-sochoa
+spec:
+  type: ClusterIP
+  selector:
+    app: ms-chao-sochoa
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

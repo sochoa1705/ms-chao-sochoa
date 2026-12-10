@@ -2,8 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ms-chao-sochoa
-  labels:
-    app.kubernetes.io/part-of: proyecto-final
 spec:
   selector:
     matchLabels:
@@ -12,7 +10,6 @@ spec:
     metadata:
       labels:
         app: ms-chao-sochoa
-        app.kubernetes.io/part-of: proyecto-final
     spec:
       containers:
         - name: ms-chao-sochoa

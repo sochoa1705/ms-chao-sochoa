@@ -81,4 +81,14 @@ jobs:
           trap 'rm -f "$KUBECONFIG"' EXIT
           oc login "$OPENSHIFT_SERVER" --token="$OPENSHIFT_TOKEN"
           oc -n "$OPENSHIFT_NAMESPACE" apply -f manifests/
-          oc -n "$OPENSHIFT_NAMESPACE" rollout status deployment/ms-chao-sochoa --timeout=5m
+          deployment=deployment/ms-chao-sochoa
+          desired=$(oc -n "$OPENSHIFT_NAMESPACE" get "$deployment" -o jsonpath='{.spec.replicas}')
+          if [[ "$desired" == "0" ]]; then
+            oc -n "$OPENSHIFT_NAMESPACE" scale "$deployment" --current-replicas=0 --replicas=1
+          fi
+          oc -n "$OPENSHIFT_NAMESPACE" rollout status "$deployment" --timeout=5m
+          available=$(oc -n "$OPENSHIFT_NAMESPACE" get "$deployment" -o jsonpath='{.status.availableReplicas}')
+          if [[ ! "$available" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::El rollout termino sin replicas disponibles de ms-chao."
+            exit 1
+          fi
